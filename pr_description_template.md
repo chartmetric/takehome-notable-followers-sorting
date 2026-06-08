@@ -20,6 +20,8 @@ The fix is in `inferColumnType()` in `src/sortUtils.ts`. This is the single plac
 
 The test suite now explicitly covers numeric-string sorting in both directions, so a future regression would be caught right away. Fixing this in `inferColumnType()` also means any future API column returning numeric strings will sort correctly without extra work.
 
+## Robustness as Data Grows
+
 A few things are worth noting as data scales up. `inferColumnType()` currently uses `.map().find()`, which always builds a full intermediate array across all rows even though only the first valid value is needed. Using `.find()` directly on rows stops at the first match. `sortRows()` also re-infers column type on every call, so memoizing the result would avoid redundant work on repeated sorts. Finally, `sorted.reverse()` makes an extra O(n) pass after sorting, which folding direction into the comparator would eliminate.
 
 The longer-term trade-off is that auto-inferring type from data becomes less reliable as the codebase grows. Explicitly declaring column types in `App.tsx` would remove the inference overhead entirely and make behavior predictable regardless of data shape, at the cost of a bit of extra boilerplate per column:
