@@ -19,7 +19,7 @@ export function inferColumnType<T>(rows: T[], key: keyof T): ColumnDataType {
     .map((row) => row[key])
     .find((value) => value !== undefined && value !== null && value !== '');
 
-  if (typeof sample === 'number') {
+  if (typeof sample === 'number' || (typeof sample === 'string' && sample !== '' && !isNaN(Number(sample)))) {
     return 'number';
   }
 
