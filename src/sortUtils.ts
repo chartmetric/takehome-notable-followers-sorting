@@ -19,7 +19,10 @@ export function inferColumnType<T>(rows: T[], key: keyof T): ColumnDataType {
     .map((row) => row[key])
     .find((value) => value !== undefined && value !== null && value !== '');
 
-  if (typeof sample === 'number') {
+  if (
+    typeof sample === 'number' ||
+    (typeof sample === 'string' && sample.trim() !== '' && !isNaN(Number(sample)))
+  ) {
     return 'number';
   }
 
@@ -27,7 +30,14 @@ export function inferColumnType<T>(rows: T[], key: keyof T): ColumnDataType {
 }
 
 const comparators: Record<ColumnDataType, (a: unknown, b: unknown) => number> = {
-  number: (a, b) => Number(a) - Number(b),
+  number: (a, b) => {
+    const na = Number(a);
+    const nb = Number(b);
+    if (isNaN(na) && isNaN(nb)) return 0;
+    if (isNaN(na)) return 1;
+    if (isNaN(nb)) return -1;
+    return na - nb;
+  },
   string: (a, b) => String(a).localeCompare(String(b)),
 };
 
